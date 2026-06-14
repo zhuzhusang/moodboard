@@ -18,7 +18,7 @@ if curl -s http://localhost:3001/api/health > /dev/null 2>&1; then
     exit 0
 fi
 
-cd /Users/I570449/aesthetic-moodboard
+cd "$(dirname "$0")"
 
 echo "🚀 启动服务..."
 

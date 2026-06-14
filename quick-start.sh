@@ -2,7 +2,7 @@
 
 # 一键启动 Aesthetic Moodboard
 
-cd /Users/I570449/aesthetic-moodboard
+cd "$(dirname "$0")"
 
 # 检查服务是否已在运行
 if curl -s http://localhost:3001/api/health > /dev/null 2>&1; then
