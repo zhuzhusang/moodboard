@@ -1,11 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Settings, Database, Cloud, Key, Download, Upload, Eye, EyeOff, Check, AlertTriangle, RefreshCw } from 'lucide-react';
+import { X, Settings, Database, Cloud, Download, Upload, Check, AlertTriangle, RefreshCw } from 'lucide-react';
 import {
   getAppMode,
   setAppMode,
-  getGeminiApiKey,
-  setGeminiApiKey,
   checkServerHealth,
   exportData,
   importData,
@@ -29,8 +27,6 @@ export function SettingsModal({
   currentNotes,
 }: SettingsModalProps) {
   const [mode, setMode] = useState<AppMode>('server');
-  const [apiKey, setApiKey] = useState('');
-  const [showKey, setShowKey] = useState(false);
   const [isServerOnline, setIsServerOnline] = useState<boolean | null>(null);
   const [isCheckingServer, setIsCheckingServer] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -42,7 +38,6 @@ export function SettingsModal({
   useEffect(() => {
     if (isOpen) {
       setMode(getAppMode());
-      setApiKey(getGeminiApiKey());
       checkBackendHealth();
       setImportStatus(null);
     }
@@ -57,7 +52,6 @@ export function SettingsModal({
 
   const handleSave = () => {
     setAppMode(mode);
-    setGeminiApiKey(apiKey.trim());
     onClose();
   };
 
@@ -215,41 +209,14 @@ export function SettingsModal({
                   </button>
                 </div>
               ) : (
-                /* Gemini API Key for Standalone mode */
+                /* Standalone Mode description card */
                 <div className="space-y-2 bg-amber-50/40 dark:bg-zinc-900/40 border border-amber-200/40 dark:border-zinc-700 p-4 rounded-xl">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 text-sm font-semibold text-journal-darkBrown dark:text-journal-beige">
-                      <Key className="w-4 h-4 text-amber-500" />
-                      Gemini API Key 配置
-                    </div>
-                    <a
-                      href="https://aistudio.google.com/app/apikey"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xs text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300 font-medium underline"
-                    >
-                      获取免费 API Key
-                    </a>
-                  </div>
-                  
-                  <div className="relative mt-2">
-                    <input
-                      type={showKey ? 'text' : 'password'}
-                      value={apiKey}
-                      onChange={(e) => setApiKey(e.target.value)}
-                      placeholder="AI Studio API Key"
-                      className="w-full pl-3 pr-10 py-2 text-sm bg-white dark:bg-zinc-800 border-2 border-journal-brown/10 focus:border-amber-400 outline-none rounded-lg text-journal-darkBrown dark:text-journal-beige"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowKey(!showKey)}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
-                    >
-                      {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
+                  <div className="flex items-center gap-1.5 text-sm font-semibold text-journal-darkBrown dark:text-journal-beige">
+                    <Cloud className="w-4 h-4 text-amber-500" />
+                    浏览器独立运行模式激活
                   </div>
                   <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1 leading-relaxed">
-                    在浏览器独立模式下，应用需要使用您的 Gemini API Key 直接与 Google 交互来分析灵感图片的标签设计，此 Key 仅保存在您本机的浏览器中。
+                    在此模式下，应用完全运行在您的浏览器中。所有灵感图片都以 Blob 形式保存在本地的 IndexedDB 数据库，设计标签将由本地灵感库自动生成。数据 100% 保存在本地，无需任何后端服务器和 API 配置。
                   </p>
                 </div>
               )}

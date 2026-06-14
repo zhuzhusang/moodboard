@@ -1,10 +1,8 @@
 import { saveImageBlob, loadImageBlob, deleteImageBlob, initDb } from './indexedDb';
-import { analyzeImageWithGemini } from './gemini';
 import type { ImageCard, Terminology } from '../types';
 import { generateRandomDecoration } from './utils';
 
 const MODE_KEY = 'moodboard-mode';
-const API_KEY_KEY = 'moodboard-gemini-key';
 const BACKEND_URL = 'http://localhost:3001';
 
 export type AppMode = 'server' | 'standalone';
@@ -48,14 +46,6 @@ export function setAppMode(mode: AppMode): void {
   if (mode === 'server') {
     isServerOnlineCache = null;
   }
-}
-
-export function getGeminiApiKey(): string {
-  return localStorage.getItem(API_KEY_KEY) || '';
-}
-
-export function setGeminiApiKey(key: string): void {
-  localStorage.setItem(API_KEY_KEY, key);
 }
 
 // Map to hold in-memory Object URLs for Standalone Mode Blobs
@@ -191,29 +181,78 @@ export async function uploadAndAnalyzeImage(
   }
 }
 
+const MOCK_CATEGORIES = {
+  emotions: [
+    { zh: '宁静感', en: 'Serenity' },
+    { zh: '温馨氛围', en: 'Warm Vibe' },
+    { zh: '未来感', en: 'Futuristic' },
+    { zh: '复古情怀', en: 'Retro Vibe' },
+    { zh: '神秘感', en: 'Mystery' },
+    { zh: '梦幻色彩', en: 'Dreamy' },
+    { zh: '高级质感', en: 'Premium Texture' }
+  ],
+  styles: [
+    { zh: '极简主义', en: 'Minimalism' },
+    { zh: '蒸汽波风格', en: 'Vaporwave Style' },
+    { zh: '赛博朋克', en: 'Cyberpunk' },
+    { zh: '孟菲斯风格', en: 'Memphis Style' },
+    { zh: '包豪斯美学', en: 'Bauhaus Aesthetic' },
+    { zh: '扁平化设计', en: 'Flat Design' },
+    { zh: '拟物化风格', en: 'Skeuomorphism' },
+    { zh: '现代主义', en: 'Modernism' }
+  ],
+  colors: [
+    { zh: '莫兰迪色系', en: 'Morandi Colors' },
+    { zh: '渐变配色', en: 'Gradient Palette' },
+    { zh: '马卡龙色系', en: 'Macaron Colors' },
+    { zh: '高饱和霓虹', en: 'Vibrant Neon' },
+    { zh: '暗色调美学', en: 'Dark Aesthetic' },
+    { zh: '低饱和度', en: 'Low Saturation' }
+  ],
+  compositions: [
+    { zh: '留白艺术', en: 'White Space Art' },
+    { zh: '黄金分割比例', en: 'Golden Ratio' },
+    { zh: '网格排版', en: 'Grid Layout' },
+    { zh: '对角线构图', en: 'Diagonal Composition' },
+    { zh: '视觉层次感', en: 'Visual Hierarchy' },
+    { zh: '对称美学', en: 'Symmetrical Beauty' }
+  ]
+};
+
+function generateStandaloneTerms(): Terminology[] {
+  const terms: Terminology[] = [];
+  const keys = Object.keys(MOCK_CATEGORIES) as Array<keyof typeof MOCK_CATEGORIES>;
+  
+  // Pick one from each category
+  keys.forEach(cat => {
+    const list = MOCK_CATEGORIES[cat];
+    const randomItem = list[Math.floor(Math.random() * list.length)];
+    terms.push(randomItem);
+  });
+  
+  // Randomly pick 1-2 more from any category to make the count variable (5-6 tags)
+  const allLists = [...MOCK_CATEGORIES.emotions, ...MOCK_CATEGORIES.styles, ...MOCK_CATEGORIES.colors, ...MOCK_CATEGORIES.compositions];
+  const existingZh = new Set(terms.map(t => t.zh));
+  
+  let attempts = 0;
+  while (terms.length < 6 && attempts < 20) {
+    attempts++;
+    const randomItem = allLists[Math.floor(Math.random() * allLists.length)];
+    if (!existingZh.has(randomItem.zh)) {
+      terms.push(randomItem);
+      existingZh.add(randomItem.zh);
+    }
+  }
+  
+  return terms;
+}
+
 async function processStandalone(file: File, image: ImageCard): Promise<ImageCard> {
   // 1. Store in IndexedDB
   await saveImageBlob(image.id, file);
 
-  // 2. Client-side Gemini AI Analysis
-  const apiKey = getGeminiApiKey();
-  let terminologies: Terminology[] = [];
-
-  if (apiKey) {
-    try {
-      terminologies = await analyzeImageWithGemini(apiKey, file);
-    } catch (e) {
-      console.error('Client AI analysis failed:', e);
-    }
-  } else {
-    // Return empty but raise a flag or default tags
-    terminologies = [
-      { zh: '极简主义', en: 'Minimalism' },
-      { zh: '手账风格', en: 'Journal style' }
-    ];
-    // Attach custom property to warn the user (handled in component)
-    (image as any).needsApiKey = true;
-  }
+  // 2. Generate local design terms
+  const terminologies = generateStandaloneTerms();
 
   return {
     ...image,

@@ -8,8 +8,6 @@ import {
   initializeImages,
   uploadAndAnalyzeImage,
   deleteImage,
-  getAppMode,
-  getGeminiApiKey,
 } from '../lib/dataService';
 import type { ImageCard, Terminology } from '../types';
 
@@ -146,10 +144,7 @@ export function WeekGrid({ weekInfo }: WeekGridProps) {
           img.id === finalImageCard.id ? finalImageCard : img
         ));
 
-        // 如果在独立模式且没有配置 API key，弹出提示
-        if (getAppMode() === 'standalone' && !getGeminiApiKey()) {
-          alert('提示：您当前处于“浏览器独立模式”，但未配置 Gemini API Key，将使用默认标签。您可以在右上角设置中进行配置。');
-        }
+
 
       } catch (error) {
         console.error('处理失败:', error);
