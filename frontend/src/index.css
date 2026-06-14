@@ -1,0 +1,73 @@
+@import url('https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Noto+Serif+SC:wght@300;400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 38 25% 97%;
+    --foreground: 30 10% 20%;
+    --primary: 35 80% 50%;
+    --primary-foreground: 0 0% 100%;
+  }
+
+  .dark {
+    --background: 30 15% 12%;
+    --foreground: 40 10% 90%;
+    --primary: 35 70% 45%;
+    --primary-foreground: 0 0% 100%;
+  }
+
+  * {
+    @apply border-journal-brown/20;
+  }
+
+  body {
+    @apply bg-journal-cream dark:bg-zinc-900 text-journal-darkBrown dark:text-journal-beige;
+    @apply font-journal;
+    margin: 0;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* 手写风格装饰 */
+  .handwritten {
+    @apply font-handwriting;
+  }
+
+  /* 拟物化纸张质感 */
+  .paper-texture {
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 31px,
+        rgba(139, 115, 85, 0.05) 31px,
+        rgba(139, 115, 85, 0.05) 32px
+      );
+  }
+
+  /* 胶带效果 */
+  .tape-decoration {
+    position: relative;
+  }
+
+  .tape-decoration::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-2deg);
+    width: 80px;
+    height: 25px;
+    background: rgba(255, 255, 255, 0.6);
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+    border-left: 1px dashed rgba(0, 0, 0, 0.1);
+    border-right: 1px dashed rgba(0, 0, 0, 0.1);
+  }
+}
